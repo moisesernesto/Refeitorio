@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fila do Refeitorio</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="icon-wrap"><i class="ti ti-building-store"></i></div>
+      <p data-i18n="site_sub">Sistema de Atendimento de Fila</p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tab-login"    onclick="switchAuthTab('login')"   ><span data-i18n="login">Login</span></div>
+      <div class="auth-tab"        id="tab-register" onclick="switchAuthTab('register')"><span data-i18n="register">Registar</span></div>
+    </div>
+
+    <!-- Login -->
+    <div id="form-login">
+      <div class="alert" id="login-alert"></div>
+      <div class="form-group">
+        <label data-i18n="email">Email</label>
+        <input type="email" id="login-email" data-i18n-ph="email" placeholder="seu email">
+      </div>
+      <div class="form-group">
+        <label data-i18n="password">Senha</label>
+        <input type="password" id="login-pass" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doLogin()">
+        <i class="ti ti-login"></i> <span data-i18n="enter">Entrar</span>
+      </button>
+      <div class="recovery-link">
+        <a onclick="switchAuthTab('recover')" data-i18n="forgot">Esqueceu a senha?</a>
+      </div>
+      <div class="auth-hint">
+        <strong>Contas demo:</strong>
+        admin@.ao / admin123<br>
+        caixa@.ao / caixa123<br>
+        ernesto@.ao / 123456
+      </div>
+    </div>
+
+    <!-- Registar -->
+    <div id="form-register" class="hidden">
+      <div class="alert" id="reg-alert"></div>
+      <div class="form-group">
+        <label data-i18n="fullname">Nome Completo</label>
+        <input type="text" id="reg-name" placeholder="Moisés Ernesto">
+      </div>
+      <div class="form-group">
+        <label data-i18n="email">Email</label>
+        <input type="email" id="reg-email" placeholder="utilizador@
+.ao">
+      </div>
+      <div class="form-group">
+        <label data-i18n="password">Senha</label>
+        <input type="password" id="reg-pass" placeholder="••••••">
+      </div>
+      <div class="form-group">
+        <label data-i18n="role_label">Tipo de Conta</label>
+        <select id="reg-role">
+          <option value="student" data-i18n="role_student">Estudante</option>
+          <option value="staff"   data-i18n="role_staff">Funcionário</option>
+          <option value="cashier" data-i18n="role_cashier">Operador de Caixa</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doRegister()">
+        <i class="ti ti-user-plus"></i> <span data-i18n="register">Registar</span>
+      </button>
+    </div>
+
+    <!-- Recuperar -->
+    <div id="form-recover" class="hidden">
+      <div class="alert" id="rec-alert"></div>
+      <p class="text-sm color-muted mt-1" style="margin-bottom:1rem" data-i18n="recover_desc">
+        Insira o seu email para receber as instruções de recuperação.
+      </p>
+      <div class="form-group">
+        <label data-i18n="email">Email</label>
+        <input type="email" id="rec-email" placeholder="ernesto@.ao">
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doRecover()">
+        <i class="ti ti-mail"></i> <span data-i18n="send">Enviar</span>
+      </button>
+      <div class="recovery-link">
+        <a onclick="switchAuthTab('login')" data-i18n="back_login">Voltar ao Login</a>
+      </div>
+    </div>
+
+    <div class="text-center mt-2">
+      <select class="lang-select" onchange="setLang(this.value)">
+        <option value="pt">🇦🇴 Português</option>
+        <option value="en">🇬🇧 English</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     APP PRINCIPAL
+══════════════════════════════════════════════════════════ -->
+<div id="app" class="hidden" style="display:flex;flex-direction:column;min-height:100vh">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="flex" style="align-items:center;gap:12px">
+      <i class="ti ti-building-store" style="font-size:24px;color:var(--accent)"></i>
+      <div>
+        <div class="topbar-logo">Fila do Refeitorio</div>
+        <div class="topbar-sub">Sistema de Atendimento</div>
+      </div>
+    </div>
+    <div class="flex gap-sm" style="align-items:center">
+      <select class="lang-select" onchange="setLang(this.value)" id="app-lang">
+        <option value="pt">🇦🇴 PT</option>
+        <option value="en">🇬🇧 EN</option>
+      </select>
+      <button class="icon-btn" onclick="toggleDark()" title="Tema">
+        <i class="ti ti-sun" id="theme-icon"></i>
+      </button>
+      <div class="user-chip">
+        <div class="user-avatar" id="top-avatar">EG</div>
+        <div>
+          <div style="font-size:13px;font-weight:500" id="top-name">Moisés Ernesto</div>
+          <div style="font-size:10px;color:var(--text3)" id="top-role">Estudante</div>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="doLogout()" title="Sair">
+        <i class="ti ti-logout"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="layout" style="flex:1">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="nav-section" data-i18n="nav_main">Principal</div>
+      <div class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+        <i class="ti ti-dashboard"></i><span data-i18n="nav_dashboard">Painel</span>
+      </div>
+      <div class="nav-item" id="nav-queue" onclick="showPage('queue')">
+        <i class="ti ti-list-numbers"></i><span data-i18n="nav_queue">Fila de Espera</span>
+      </div>
+      <div class="nav-item" id="nav-ticket" onclick="showPage('ticket')">
+        <i class="ti ti-ticket"></i><span data-i18n="nav_ticket">Obter Senha</span>
+      </div>
+
+      <div class="nav-section admin-only" data-i18n="nav_admin">Administração</div>
+      <div class="nav-item admin-only" id="nav-users" onclick="showPage('users')">
+        <i class="ti ti-users"></i><span data-i18n="nav_users">Utilizadores</span>
+      </div>
+      <div class="nav-item admin-only" id="nav-reports" onclick="showPage('reports')">
+        <i class="ti ti-file-analytics"></i><span data-i18n="nav_reports">Relatórios</span>
+      </div>
+      <div class="nav-item cashier-only" id="nav-cashier" onclick="showPage('cashier')">
+        <i class="ti ti-tool"></i><span data-i18n="nav_manage">Gerir Fila</span>
+      </div>
+      <div class="nav-item cashier-only" id="nav-reports2" onclick="showPage('reports')">
+        <i class="ti ti-file-analytics"></i><span data-i18n="nav_reports">Relatórios</span>
+      </div>
+
+      <div style="flex:1"></div>
+      <div style="padding:1rem;font-size:11px;color:var(--text3)">
+        IPIL · Moisés Ernesto © 2025/2026
+      </div>
+    </div>
+
+    <!-- Conteúdo principal -->
+    <div class="main">
+
+      <!-- ── PAINEL ── -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h2 class="page-title" data-i18n="nav_dashboard">Painel</h2>
+          <div style="font-size:13px;color:var(--text2)" id="live-clock"></div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card stat-blue">
+            <div class="stat-number" id="stat-waiting">—</div>
+            <div class="stat-label" data-i18n="stat_waiting">Aguardando</div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-number" id="stat-served">—</div>
+            <div class="stat-label" data-i18n="stat_served">Atendidos Hoje</div>
+          </div>
+          <div class="stat-card stat-yellow">
+            <div class="stat-number">5<span style="font-size:18px">min</span></div>
+            <div class="stat-label" data-i18n="stat_avg">Tempo Médio</div>
+          </div>
+          <div class="stat-card stat-red">
+            <div class="stat-number" id="stat-priority">—</div>
+            <div class="stat-label" data-i18n="stat_priority">Prioritários</div>
+          </div>
+        </div>
+
+        <div class="section-grid">
+          <div class="card">
+            <div class="card-title">
+              <i class="ti ti-speakerphone"></i>
+              <span data-i18n="current_calling">A chamar agora</span>
+            </div>
+            <div class="queue-display">
+              <div class="label" data-i18n="ticket_number">Número</div>
+              <div class="number" id="dash-num">---</div>
+              <div class="name"  id="dash-name">—</div>
+            </div>
+            <button class="btn btn-primary btn-full cashier-only admin-only" onclick="callNext()">
+              <i class="ti ti-player-skip-forward"></i>
+              <span data-i18n="call_next">Chamar Próximo</span>
+            </button>
+          </div>
+          <div class="card">
+            <div class="card-title">
+              <i class="ti ti-chart-bar"></i>
+              <span data-i18n="hourly_flow">Fluxo por Hora</span>
+            </div>
+            <div class="bar-chart" id="bar-chart"></div>
+          </div>
+        </div>
+
+        <div class="card mt-3">
+          <div class="card-title">
+            <i class="ti ti-clock"></i>
+            <span data-i18n="recent_queue">Fila Recente</span>
+          </div>
+          <div id="dash-queue-list">
+            <div class="empty-state"><i class="ti ti-loader ti-spin"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── FILA DE ESPERA ── -->
+      <div class="page" id="page-queue">
+        <div class="page-header">
+          <h2 class="page-title" data-i18n="nav_queue">Fila de Espera</h2>
+          <button class="btn btn-secondary btn-sm" onclick="loadQueue()">
+            <i class="ti ti-refresh"></i> <span data-i18n="refresh">Atualizar</span>
+          </button>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem">
+            <div class="card-title" style="margin:0">
+              <i class="ti ti-list-numbers"></i>
+              <span data-i18n="all_tickets">Todas as Senhas</span>
+            </div>
+            <div class="flex gap-sm">
+              <select class="lang-select" id="filter-status" onchange="loadQueue()">
+                <option value="all"     data-i18n="all_status">Todos os Estados</option>
+                <option value="waiting" data-i18n="waiting">Aguardando</option>
+                <option value="called"  data-i18n="called">Chamada</option>
+                <option value="done"    data-i18n="done">Atendida</option>
+              </select>
+              <select class="lang-select" id="filter-type" onchange="loadQueue()">
+                <option value="all"      data-i18n="all_types">Todos os Tipos</option>
+                <option value="normal"   data-i18n="normal">Normal</option>
+                <option value="priority" data-i18n="priority">Prioritário</option>
+                <option value="special"  data-i18n="special">Especial</option>
+              </select>
+            </div>
+          </div>
+          <div id="queue-table-wrap">
+            <div class="empty-state"><i class="ti ti-loader ti-spin"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── OBTER SENHA ── -->
+      <div class="page" id="page-ticket">
+        <div class="page-header">
+          <h2 class="page-title" data-i18n="nav_ticket">Obter Senha</h2>
+        </div>
+        <div class="section-grid">
+          <div>
+            <div class="card">
+              <div class="card-title">
+                <i class="ti ti-shopping-cart"></i>
+                <span data-i18n="choose_order">Escolher Pedido</span>
+              </div>
+              <div class="alert" id="ticket-alert"></div>
+
+              <div class="form-group">
+                <label data-i18n="ticket_type">Tipo de Atendimento</label>
+                <select id="ticket-type">
+                  <option value="normal"   data-i18n="normal">Normal</option>
+                  <option value="priority">Prioritário (Deficiência / Idoso / Grávida)</option>
+                  <option value="special">Especial (Funcionário)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label data-i18n="meal_choice">Escolha o seu pedido</label>
+                <div class="menu-tabs">
+                  <div class="menu-tab active" onclick="selectMenuCat('refeicao', this)">🍽️ Refeições</div>
+                  <div class="menu-tab"        onclick="selectMenuCat('sandes',   this)">🥪 Sandes</div>
+                  <div class="menu-tab"        onclick="selectMenuCat('sumos',    this)">🥤 Sumos</div>
+                  <div class="menu-tab"        onclick="selectMenuCat('extras',   this)">➕ Extras</div>
+                </div>
+                <div class="menu-grid" id="menu-grid"></div>
+                <div id="selected-display" class="hidden mt-1" style="font-size:13px;color:var(--green)">
+                  <i class="ti ti-check"></i> <span id="selected-text"></span>
+                </div>
+              </div>
+
+              <button class="btn btn-primary btn-full mt-1" onclick="requestTicket()">
+                <i class="ti ti-ticket"></i>
+                <span data-i18n="get_ticket">Obter Senha</span>
+              </button>
+            </div>
+
+            <!-- Senha obtida -->
+            <div class="card mt-2 hidden" id="my-ticket-card">
+              <div class="card-title">
+                <i class="ti ti-ticket"></i>
+                <span data-i18n="my_ticket">A minha senha</span>
+              </div>
+              <div class="ticket-card">
+                <div class="t-brand">Fila do Refeitorio · IPIL</div>
+                <div class="t-num" id="my-ticket-num">001</div>
+                <div class="t-info" id="my-ticket-info"></div>
+                <div style="margin-top:1rem;padding-top:1rem;border-top:1px dashed var(--border)">
+                  <div style="font-size:12px;color:var(--text2)" id="my-pos-text"></div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" id="my-progress" style="width:0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Estado da fila -->
+          <div class="card">
+            <div class="card-title">
+              <i class="ti ti-info-circle"></i>
+              <span data-i18n="queue_status">Estado da Fila</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:1rem">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="color-muted" data-i18n="currently_waiting">Aguardando agora</span>
+                <span class="mono" style="font-size:24px;font-weight:700;color:var(--accent)" id="status-waiting">—</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <span class="color-muted" data-i18n="avg_wait">Tempo estimado</span>
+                <span class="mono" style="font-size:20px;font-weight:700;color:var(--green)" id="status-avgwait">~5 min</span>
+              </div>
+              <hr>
+              <div class="card-title" style="margin-bottom:.5rem">
+                <i class="ti ti-menu-2"></i>
+                <span data-i18n="menu_today">Menu do Dia</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:.4rem;font-size:13px">
+                <div style="padding:6px 10px;background:var(--bg3);border-radius:8px;display:flex;justify-content:space-between"><span>🍲 Funge com Muamba</span><span class="color-muted">500 Kz</span></div>
+                <div style="padding:6px 10px;background:var(--bg3);border-radius:8px;display:flex;justify-content:space-between"><span>🍗 Frango Grelhado</span><span class="color-muted">600 Kz</span></div>
+                <div style="padding:6px 10px;background:var(--bg3);border-radius:8px;display:flex;justify-content:space-between"><span>🥪 Sandes de Frango</span><span class="color-muted">300 Kz</span></div>
+                <div style="padding:6px 10px;background:var(--bg3);border-radius:8px;display:flex;justify-content:space-between"><span>🥤 Sumo de Manga</span><span class="color-muted">150 Kz</span></div>
+                <div style="padding:6px 10px;background:var(--bg3);border-radius:8px;display:flex;justify-content:space-between"><span>🥬 Prato Vegetariano</span><span class="color-muted">400 Kz</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── GERIR FILA (CAIXA) ── -->
+      <div class="page" id="page-cashier">
+        <div class="page-header">
+          <h2 class="page-title" data-i18n="nav_manage">Gerir Fila</h2>
+          <button class="btn btn-success" onclick="callNext()">
+            <i class="ti ti-player-skip-forward"></i>
+            <span data-i18n="call_next">Chamar Próximo</span>
+          </button>
+        </div>
+        <div class="alert" id="cashier-alert"></div>
+        <div class="section-grid">
+          <div class="card">
+            <div class="card-title" data-i18n="current_calling">A chamar agora</div>
+            <div class="queue-display">
+              <div class="label" data-i18n="ticket_number">Número</div>
+              <div class="number" id="cashier-num">---</div>
+              <div class="name"  id="cashier-name">—</div>
+            </div>
+            <div class="flex gap-sm mt-1">
+              <button class="btn btn-secondary btn-full btn-sm" onclick="markDone()">
+                <i class="ti ti-check"></i> <span data-i18n="mark_done">Concluir</span>
+              </button>
+              <button class="btn btn-danger btn-full btn-sm" onclick="skipTicket()">
+                <i class="ti ti-player-skip-forward"></i> <span data-i18n="skip">Saltar</span>
+              </button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title" data-i18n="waiting">Aguardando</div>
+            <div id="cashier-queue-list" style="max-height:360px;overflow-y:auto">
+              <div class="empty-state"><i class="ti ti-loader ti-spin"></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── UTILIZADORES ── -->
+      <div class="page" id="page-users">
+        <div class="page-header">
+          <h2 class="page-title" data-i18n="nav_users">Utilizadores</h2>
+        </div>
+        <div class="card">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="fullname">Nome</th>
+                <th data-i18n="email">Email</th>
+                <th data-i18n="role_label">Papel</th>
+                <th data-i18n="tickets_today">Senhas Hoje</th>
+                <th data-i18n="actions">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── RELATÓRIOS ── -->
+      <div class="page" id="page-reports">
+        <div class="page-header">
+          <h2 class="page-title" data-i18n="nav_reports">Relatórios</h2>
+          <button class="btn btn-secondary btn-sm" onclick="exportCSV()">
+            <i class="ti ti-file-text"></i> <span data-i18n="export_csv">Exportar CSV</span>
+          </button>
+        </div>
+        <div class="alert" id="export-alert"></div>
+        <div class="stat-grid">
+          <div class="stat-card stat-blue">
+            <div class="stat-number" id="rep-total">—</div>
+            <div class="stat-label" data-i18n="total_tickets">Total de Senhas</div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-number" id="rep-done">—</div>
+            <div class="stat-label" data-i18n="served">Atendidas</div>
+          </div>
+          <div class="stat-card stat-yellow">
+            <div class="stat-number" id="rep-waiting">—</div>
+            <div class="stat-label" data-i18n="pending">Pendentes</div>
+          </div>
+          <div class="stat-card stat-red">
+            <div class="stat-number" id="rep-priority">—</div>
+            <div class="stat-label" data-i18n="stat_priority">Prioritárias</div>
+          </div>
+        </div>
+        <div class="card mt-2">
+          <div class="card-title">
+            <i class="ti ti-table"></i>
+            <span data-i18n="all_tickets">Todas as Senhas</span>
+          </div>
+          <div id="report-table">
+            <div class="empty-state"><i class="ti ti-loader ti-spin"></i></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /layout -->
+</div><!-- /app -->
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title"></div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()" data-i18n="close">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/i18n.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
